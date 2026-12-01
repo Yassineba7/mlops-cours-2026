@@ -1,0 +1,13 @@
+# .dockerignore propre à pipelines/Dockerfile (BuildKit le lit à la place de celui de la
+# racine). Liste blanche : on exclut TOUT, puis on ré-inclut ce que l'image copie.
+*
+!dataset.yaml
+!params.yaml
+!src/
+!gx/
+gx/uncommitted/
+!tests/
+!pipelines/requirements.txt
+!pipelines/__init__.py
+!pipelines/stage.py
+**/__pycache__
