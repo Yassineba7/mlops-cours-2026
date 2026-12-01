@@ -62,9 +62,12 @@ def run_stage(module: str, args=(), inputs=None, outputs=None, env=None) -> None
         work = Path(tmp)
         for rel, src in (inputs or {}).items():
             copy(src, work / rel)
-        execute(module, args, work, env)
-        for rel, dst in (outputs or {}).items():
-            copy(work / rel, dst)
+        try:
+            execute(module, args, work, env)
+        finally:  # sorties copiées même si l'étape échoue (ex. gate de drift : rapport + code 1)
+            for rel, dst in (outputs or {}).items():
+                if (work / rel).exists():
+                    copy(work / rel, dst)
 
 
 # --- Airflow : dossier de travail du run, sur S3 (ou en local pour tester) ---------------
