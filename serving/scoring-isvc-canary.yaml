@@ -1,0 +1,24 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: scoring-model
+  namespace: scoring
+  annotations:
+    serving.kserve.io/enable-tag-routing: "true"
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 5
+    canaryTrafficPercent: 100
+    scaleMetric: rps
+    scaleTarget: 200
+    containers:
+      - name: kserve-container
+        image: localhost:5001/scoring-api:2.0.0
+        ports:
+          - containerPort: 8000
+            protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
