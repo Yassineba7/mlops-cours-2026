@@ -1,0 +1,8 @@
+service: "service:Scoring"
+include:
+  - "*.py"
+python:
+  packages:
+    - scikit-learn==1.9.1
+    - pandas==2.3.3
+    - numpy==2.5.3

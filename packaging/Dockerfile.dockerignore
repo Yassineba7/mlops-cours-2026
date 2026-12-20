@@ -1,0 +1,11 @@
+# Liste blanche : on exclut TOUT, puis on ré-inclut ce que l'image copie.
+# Aucun secret (.env) ni donnée ne peut donc entrer dans le contexte de build.
+*
+!dataset.yaml
+!src/__init__.py
+!src/dataset_config.py
+!packaging/requirements.txt
+!packaging/app/__init__.py
+!packaging/app/serve.py
+!packaging/model/model.onnx
+!packaging/model/metadata.json
