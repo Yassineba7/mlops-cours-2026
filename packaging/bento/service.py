@@ -1,4 +1,5 @@
 """Service BentoML : prediction du scoring (sklearn depuis le store)."""
+
 import bentoml
 import pandas as pd
 

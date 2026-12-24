@@ -1,4 +1,5 @@
 """Sauvegarde le modele champion dans le store BentoML."""
+
 import os
 
 import bentoml
@@ -8,8 +9,7 @@ MODEL_URI = "models:/scoring-model@champion"
 
 
 def main():
-    mlflow.set_tracking_uri(
-        os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000"))
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000"))
     sk_model = mlflow.sklearn.load_model(MODEL_URI)
     saved = bentoml.sklearn.save_model(
         "scoring_model",
