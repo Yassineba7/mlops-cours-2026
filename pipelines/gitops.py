@@ -300,7 +300,7 @@ def wait_ci(root: Path, model_sha: str, timeout: int) -> str:
             sha, subject = line.split(" ", 1)
             if model_sha[:7] in subject:  # la CI cite le commit qu'elle a construit
                 text = git(root, "show", f"{sha}:{OVERLAYS['staging']}")
-                image = next(i for i in yaml.safe_load(text)["images"])
+                image = yaml.safe_load(text)["images"][0]
                 return str(image["newTag"])
         return None
 
