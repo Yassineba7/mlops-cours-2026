@@ -49,10 +49,10 @@ jobs:
         with:
           enable-cache: true
       - name: Installer l'environnement du cours (uv.lock)
-        run: uv sync --frozen --no-build
+        run: uv sync --frozen
       - name: Lint (ruff)
         run: |
-          uv run --no-build ruff check .
+          uv run ruff check .
           uv run ruff format --check .
       - name: Tests (pytest) — API, contrat, manifests, pipelines KFP, webhook CT
         run: uv run pytest -v
