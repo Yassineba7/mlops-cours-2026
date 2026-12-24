@@ -161,9 +161,18 @@ def worktree(root: Path = ROOT) -> Iterator[Path]:
 
 
 # --- Les commandes de déploiement --------------------------------------------------------
+SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/:-]{0,127}")
+NOTE = re.compile(r"[\w .,:;()\[\]/#-]{0,200}")
+
+
 def deploy(root: Path, env: str, name: str | None, tag: str | None, canary: int, do_push: bool,
            note: str = "") -> None:  # fmt: skip
     """Nouvelle image dans un environnement ; en prod, avec la part de canary demandée."""
+    for label, value in (("--tag", tag), ("--image", name)):
+        if value is not None and not SAFE.fullmatch(value):
+            raise SystemExit(f"{label} invalide : {value!r}")
+    if note and not NOTE.fullmatch(note):
+        raise SystemExit("--note invalide : caractères interdits")
     if env == "prod" and not tag:
         name, tag = read_image(root, "staging")  # on promeut ce que staging a validé
     if not tag:
