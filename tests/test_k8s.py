@@ -116,7 +116,8 @@ def test_applications_argocd():
     apps = list(yaml.safe_load_all((ROOT / "k8s" / "argocd-app.yaml").read_text()))
     assert sorted(a["metadata"]["name"] for a in apps) == ["scoring-prod", "scoring-staging"]
     for app in apps:
-        assert app["apiVersion"] == "argoproj.io/v1alpha1" and app["kind"] == "Application"
+        assert app["apiVersion"] == "argoproj.io/v1alpha1"
+        assert app["kind"] == "Application"
         env = app["metadata"]["name"].removeprefix("scoring-")
         assert app["spec"]["source"]["path"] == f"k8s/overlays/{env}"
         assert app["spec"]["source"]["targetRevision"] == "main"
