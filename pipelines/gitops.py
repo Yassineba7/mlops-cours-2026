@@ -245,7 +245,7 @@ def payload(n: int = 1) -> dict:
     from src.dataset_config import load_config
 
     cfg = load_config(ROOT / "dataset.yaml")
-    row = {c: 1.0 for c in cfg.numeric} | {c: "inconnu" for c in cfg.categorical}
+    row = dict.fromkeys(cfg.numeric, 1.0) | dict.fromkeys(cfg.categorical, "inconnu")
     return {"instances": [row] * n}
 
 
