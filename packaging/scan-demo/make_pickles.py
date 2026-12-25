@@ -1,5 +1,6 @@
 """Cree un pickle sain et un pickle piege pour la demo ModelScan.
 Ne JAMAIS charger malicious.pkl : il execute une commande."""
+
 import os
 import pickle
 from pathlib import Path

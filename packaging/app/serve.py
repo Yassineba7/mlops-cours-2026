@@ -36,7 +36,12 @@ DEFAULT_THRESHOLD = metadata.get("threshold", cfg.cost_threshold())
 THRESHOLD = float(os.getenv("DECISION_THRESHOLD", DEFAULT_THRESHOLD))
 MODEL_VERSION = str(metadata.get("model_version", "unknown"))
 MODEL_KEYS = (
-    "model_name", "model_alias", "model_version", "run_id", "onnx_sha256", "exported_at",
+    "model_name",
+    "model_alias",
+    "model_version",
+    "run_id",
+    "onnx_sha256",
+    "exported_at",
 )
 
 
@@ -77,9 +82,7 @@ def score(rows: list[dict[str, Any]]) -> np.ndarray:
     # numpy plutôt que pandas : un DataFrame par requête coûte ~50x l'inférence
     # null -> NaN (numérique) ou "" (catégoriel) : imputés dans le graphe ONNX
     feed = {c: np.array([[r[c]] for r in rows], dtype=np.float64) for c in cfg.numeric}
-    feed |= {
-        c: np.array([[r[c] or ""] for r in rows], dtype=object) for c in cfg.categorical
-    }
+    feed |= {c: np.array([[r[c] or ""] for r in rows], dtype=object) for c in cfg.categorical}
     (proba,) = session.run(["probabilities"], feed)
     return proba[:, 1]
 
@@ -119,7 +122,6 @@ def predict(req: PredictRequest):
         positive_class=str(cfg.positive_class),
         threshold=THRESHOLD,
         predictions=[
-            Prediction(probability=float(p), prediction=int(p >= THRESHOLD))
-            for p in proba
+            Prediction(probability=float(p), prediction=int(p >= THRESHOLD)) for p in proba
         ],
     )
