@@ -61,6 +61,7 @@ def repo_file(value: str) -> str:
         raise argparse.ArgumentTypeError("le fichier doit être dans le dépôt")
     return value
 
+
 CANARY_FILE = ROOT / "k8s" / "overlays" / "prod" / "canary.yaml"  # Lab 6
 
 
