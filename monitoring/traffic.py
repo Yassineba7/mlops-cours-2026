@@ -20,19 +20,27 @@ import os
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def http_url(value: str) -> str:
+    u = urlparse(value)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        raise argparse.ArgumentTypeError(f"URL http(s) attendue : {value!r}")
+    return value
+
 sys.path.append(str(ROOT))
 from src.dataset_config import load_config  # noqa: E402
 
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--url", default=os.getenv("SCORING_URL", "http://localhost:30080"))
+    p.add_argument("--url", type=http_url, default=os.getenv("SCORING_URL", "http://localhost:30080"))
     p.add_argument(
         "--host-header",
         default=os.getenv("ISVC_HOST", ""),

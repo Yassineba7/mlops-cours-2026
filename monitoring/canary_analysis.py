@@ -33,22 +33,50 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
+
+K8S_NAME = re.compile(r"[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?")
+
+
+def k8s_name(value: str) -> str:
+    """Nom Kubernetes valide : jamais une option (« -… ») ni un chemin."""
+    if not K8S_NAME.fullmatch(value):
+        raise argparse.ArgumentTypeError(f"nom Kubernetes invalide : {value!r}")
+    return value
+
+
+def http_url(value: str) -> str:
+    u = urlparse(value)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        raise argparse.ArgumentTypeError(f"URL http(s) attendue : {value!r}")
+    return value
+
+
+def repo_file(value: str) -> str:
+    if not Path(value).resolve().is_relative_to(ROOT):
+        raise argparse.ArgumentTypeError("le fichier doit être dans le dépôt")
+    return value
+
 CANARY_FILE = ROOT / "k8s" / "overlays" / "prod" / "canary.yaml"  # Lab 6
 
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Analyse d'un canary KServe par les métriques")
-    p.add_argument("--prometheus", default="http://localhost:9090")
-    p.add_argument("--namespace", default="scoring")
-    p.add_argument("--isvc", default="scoring-model")
+    p.add_argument("--prometheus", default="http://localhost:9090", type=http_url)
+    p.add_argument("--namespace", default="scoring", type=k8s_name)
+    p.add_argument("--isvc", default="scoring-model", type=k8s_name)
     p.add_argument("--window", default="5m", help="fenêtre d'analyse PromQL (ex. 10m)")
     p.add_argument("--stable", help="révision stable (sinon : statut de l'ISVC)")
     p.add_argument("--canary", help="révision canary (sinon : statut de l'ISVC)")
-    p.add_argument("--isvc-json", help="statut de l'ISVC (kubectl get isvc -o json) déjà exporté")
+    p.add_argument(
+        "--isvc-json",
+        type=repo_file,
+        help="statut de l'ISVC (kubectl get isvc -o json) déjà exporté",
+    )
     p.add_argument("--steps", default="10,50,100", help="paliers du canary, en %%")
     p.add_argument("--min-requests", type=int, default=100)
     p.add_argument("--max-error-rate", type=float, default=0.01)
